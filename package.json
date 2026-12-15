@@ -1,0 +1,19 @@
+{
+  "name": "upassetthailand-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "convert": "node scripts/convert.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "15.5.29",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "htmlparser2": "^10.0.0"
+  }
+}

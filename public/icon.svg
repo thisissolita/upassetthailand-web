@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="UP Asset Thailand mark">
+  <rect width="120" height="120" fill="#5E0B24"/>
+  <g stroke="#F4F1EC" fill="none">
+    <path d="M32 17H88M32 58H88M32 64H88M32 105H88" stroke-width="2.5"/>
+    <path d="M46 22V36A14 14 0 0 0 74 36V22" stroke-width="9"/>
+    <path d="M50.5 64V102M50.5 69.5H62A10 10 0 0 1 62 89.5H50.5" stroke-width="9"/>
+  </g>
+</svg>
