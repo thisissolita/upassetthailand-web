@@ -1,13 +1,31 @@
 // Brings the design's static forms and language switch to life on the website.
-const T = {
-  en: { send: 'Sending…', ok: 'Thank you. We will contact you within one working day.', name: 'Please enter your name.', email: 'Please enter a valid email address.', phone: 'Please enter a phone number with country code.', consent: 'Please tick the box to let us contact you.', fail: 'Sorry, something went wrong. Please try again or message us on LINE @upassetthailand.' },
-  th: { send: 'กำลังส่ง…', ok: 'ขอบคุณค่ะ เราจะติดต่อกลับภายใน 1 วันทำการ', name: 'กรุณากรอกชื่อ', email: 'กรุณากรอกอีเมลให้ถูกต้อง', phone: 'กรุณากรอกเบอร์โทรพร้อมรหัสประเทศ', consent: 'กรุณาติ๊กยินยอมให้เราติดต่อกลับ', fail: 'ขออภัย ส่งไม่สำเร็จ กรุณาลองใหม่ หรือทัก LINE @upassetthailand' },
-};
+import { checkLead, message } from '@/src/lead/validate';
 
+const T = {
+  en: { send: 'Sending…', ok: 'Thank you. We will contact you within one working day.' },
+  th: { send: 'กำลังส่ง…', ok: 'ขอบคุณค่ะ เราจะติดต่อกลับภายใน 1 วันทำการ' },
+};
+const loadedAt = typeof performance !== 'undefined' ? () => Math.round(performance.now()) : () => 0;
+
+// Sends a lead. Resolves { ok: true } or { ok: false, error, field, suggest } (never throws).
 export async function sendLead(payload) {
-  const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, page: location.pathname, lang: document.documentElement.lang }) });
-  if (!res.ok) throw new Error('lead failed');
-  return true;
+  try {
+    const res = await fetch('/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payload, t: loadedAt(), page: location.pathname, lang: document.documentElement.lang }) });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.ok) return { ok: true };
+    return { ok: false, error: j.error || 'fail', field: j.field, suggest: j.suggest };
+  } catch (_) { return { ok: false, error: 'fail' }; }
+}
+
+// Checks a lead in the browser, then on the server. Resolves { ok } or { ok: false, message, field }.
+export async function checkAndSend(payload, locale) {
+  const f = { name: payload.name, email: payload.email, phone: payload.phone, consent: payload.consent };
+  Object.keys(f).forEach((k) => { if (f[k] === undefined) delete f[k]; });
+  const local = checkLead(f);
+  if (local.errors.length) return { ok: false, field: local.errors[0].field, message: message(locale, local.errors[0]) };
+  const r = await sendLead(payload);
+  if (r.ok) return { ok: true };
+  return { ok: false, field: r.field, message: message(locale, { code: r.error, suggest: r.suggest }) };
 }
 
 function fieldsOf(form) {
@@ -31,7 +49,7 @@ function fieldsOf(form) {
 export function enhance(locale) {
   const t = T[locale] || T.en;
   const offs = [];
-  if (typeof window !== 'undefined') window.upLead = (p) => sendLead(p).catch(() => {});
+  if (typeof window !== 'undefined') window.upLeadCheck = (p) => checkAndSend(p, locale);
   document.querySelectorAll('form').forEach((form) => {
     if (form.getAttribute('aria-label') === 'Your figures' || form.querySelector('[data-managed]')) return;
     if (form.getAttribute('role') === 'dialog') return; // calculator unlock form handles itself
@@ -39,23 +57,33 @@ export function enhance(locale) {
     if (!btn) return;
     let msg = form.querySelector('.lead-msg');
     if (!msg) { msg = document.createElement('p'); msg.className = 'lead-msg'; msg.setAttribute('role', 'status'); msg.style.cssText = 'grid-column:1 / -1;margin:4px 0 0;font-size:14px;line-height:21px;color:#B9B7B2'; btn.after(msg); }
+    // hidden field that people never see; bots that fill it are dropped quietly
+    if (!form.querySelector('input[name="website"]')) {
+      const hp = document.createElement('input');
+      hp.type = 'text'; hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
+      hp.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+      form.appendChild(hp);
+    }
+    const mark = (field) => {
+      form.querySelectorAll('[aria-invalid]').forEach((el) => { el.removeAttribute('aria-invalid'); el.style.borderColor = ''; });
+      if (!field) return;
+      const el = [...form.querySelectorAll('input, select, textarea')].find((x) => fieldsOf({ querySelectorAll: () => [x] })[field] !== undefined && x.name !== 'website');
+      if (el) { el.setAttribute('aria-invalid', 'true'); el.style.borderColor = '#E58A9E'; el.focus(); }
+    };
     const go = async (e) => {
       e.preventDefault();
       const f = fieldsOf(form);
-      const err = !f.name || !f.name.trim() ? t.name
-        : ('email' in f && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((f.email || '').trim())) ? t.email
-        : ('phone' in f && (f.phone || '').replace(/\D/g, '').length < 8) ? t.phone
-        : ('consent' in f && !f.consent) ? t.consent : '';
-      if (err) { msg.textContent = err; msg.style.color = '#E58A9E'; return; }
       const label = btn.textContent;
-      btn.disabled = true; btn.textContent = t.send;
-      try {
-        await sendLead({ form: form.getAttribute('data-lead') || form.getAttribute('aria-label') || 'Form', ...f });
+      btn.disabled = true; btn.textContent = t.send; msg.textContent = '';
+      const r = await checkAndSend({ form: form.getAttribute('data-lead') || form.getAttribute('aria-label') || 'Form', ...f }, locale);
+      if (r.ok) {
+        mark(null);
         msg.textContent = t.ok; msg.style.color = '#F4F1EC';
         form.querySelectorAll('input, select, textarea').forEach((el) => { if (el.type !== 'checkbox') el.value = ''; });
         btn.textContent = '✓';
-      } catch (_) {
-        msg.textContent = t.fail; msg.style.color = '#E58A9E'; btn.textContent = label; btn.disabled = false;
+      } else {
+        mark(r.field);
+        msg.textContent = r.message; msg.style.color = '#E58A9E'; btn.textContent = label; btn.disabled = false;
       }
     };
     btn.addEventListener('click', go);

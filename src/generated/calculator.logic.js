@@ -22,7 +22,7 @@ class Component extends DCLogic {
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((l.email || '').trim())) err = 'Please enter a valid email address.';
       else if (d.length < 8 || d.length > 15) err = 'Please enter a phone number with country code.';
       else if (!l.ok) err = 'Please tick the box so we can contact you.';
-      if (err) self.setState({ err: err }); else if (typeof window !== 'undefined' && window.upLead) window.upLead({ form: 'Calculator unlock', name: l.name, email: l.email, phone: l.phone, consent: !!l.ok, details: JSON.stringify(self.state.v) }); self.setState({ unlocked: true, showForm: false, err: '' });
+      if (err) { self.setState({ err: err }); return; } if (self.state.checking) return; if (typeof window === 'undefined' || !window.upLeadCheck) { self.setState({ unlocked: true, showForm: false, err: '' }); return; } self.setState({ err: '', checking: true }); var hp = e && e.target && e.target.querySelector ? e.target.querySelector('input[name=website]') : null; window.upLeadCheck({ form: 'Calculator unlock', name: l.name, email: l.email, phone: l.phone, consent: !!l.ok, website: hp ? hp.value : '', details: JSON.stringify(self.state.v) }).then(function (r) { if (r.ok) self.setState({ unlocked: true, showForm: false, err: '', checking: false }); else self.setState({ err: r.message, checking: false }); });
     };
     var thb = function (x) { var s = Math.round(Math.abs(x)).toLocaleString('en-US'); return (x < 0 ? '−฿' : '฿') + s; };
     var pct = function (x) { return isFinite(x) ? (x * 100).toFixed(1) + '%' : '–'; };

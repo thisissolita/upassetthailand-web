@@ -92,8 +92,9 @@ for (const [file, meta] of Object.entries(PAGES)) {
     || (function f(n) { if (n.name === 'script' && n.attribs && n.attribs['data-dc-script'] !== undefined) return n; for (const c of n.children || []) { const r = f(c); if (r) return r; } return null; })(doc);
   let logic = scriptNode ? textOf(scriptNode) : 'class Component extends DCLogic { renderVals() { return {}; } }';
   // Calculator: send the unlock form to the lead sheet as well
-  logic = logic.replace(/self\.setState\(\{ unlocked: true, showForm: false, err: '' \}\);/,
-    "if (typeof window !== 'undefined' && window.upLead) window.upLead({ form: 'Calculator unlock', name: l.name, email: l.email, phone: l.phone, consent: !!l.ok, details: JSON.stringify(self.state.v) }); self.setState({ unlocked: true, showForm: false, err: '' });");
+  logic = logic.replace("if (err) self.setState({ err: err }); else self.setState({ unlocked: true, showForm: false, err: '' });",
+    "if (err) { self.setState({ err: err }); return; } if (self.state.checking) return; if (typeof window === 'undefined' || !window.upLeadCheck) { self.setState({ unlocked: true, showForm: false, err: '' }); return; } self.setState({ err: '', checking: true }); var hp = e && e.target && e.target.querySelector ? e.target.querySelector('input[name=website]') : null; window.upLeadCheck({ form: 'Calculator unlock', name: l.name, email: l.email, phone: l.phone, consent: !!l.ok, website: hp ? hp.value : '', details: JSON.stringify(self.state.v) }).then(function (r) { if (r.ok) self.setState({ unlocked: true, showForm: false, err: '', checking: false }); else self.setState({ err: r.message, checking: false }); });");
+  if (!logic.includes('upLeadCheck') && /unlocked: true/.test(logic)) throw new Error('calculator unlock hook not found');
   fs.writeFileSync(path.join(OUT, `${meta.key}.json`), JSON.stringify({ title, css, fonts, tree: body, locale: meta.locale }));
   fs.writeFileSync(path.join(OUT, `${meta.key}.logic.js`), `/* generated from ${file} — do not edit by hand */\nimport { DCLogic } from '../dc/base';\n${logic}\nexport default Component;\n`);
   console.log('converted', file, '->', meta.key);
