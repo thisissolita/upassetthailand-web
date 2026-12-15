@@ -4,7 +4,7 @@ import { DCLogic } from '../dc/base';
 class Component extends DCLogic {
   constructor(p) {
     super(p);
-    this.state = { unlocked: false, showForm: false, err: '', lead: { name: '', email: '', phone: '', ok: false }, buyer: 'thai', useLoan: true, v: { price: 2500000, size: 30, rent: 11000, months: 11, cam: 40, agent: 1, mgmt: 0, repair: 5, sink: 600, furn: 0, buyfee: 0, ltv: 80, rate: 5, term: 30, hold: 5, grow: 2, rentgrow: 2 } };
+    this.state = { unlocked: false, showForm: false, err: '', lead: { name: '', email: '', phone: '', ok: false }, buyer: 'thai', useLoan: true, v: { price: 2500000, size: 30, rent: 11000, months: 11, cam: 40, agent: 1, mgmt: 0, repair: 5, sink: 600, furn: 0, buyfee: 0, ltv: 80, rate1: 3, rate2: 5.75, term: 30, age: 35, maxage: 65, income: 60000, bankfee: 3500, hold: 5, grow: 2, rentgrow: 2 } };
   }
   renderVals() {
     var self = this, st = this.state, v = st.v;
@@ -48,19 +48,33 @@ class Component extends DCLogic {
     var mortFee = st.useLoan ? loan * (thaiCheap ? 0.0001 : 0.01) : 0;
     var oneOff = price * n('buyfee') / 100 + n('sink') * size + n('furn') + mortFee;
     var allIn = price + oneOff;
-    var r = n('rate') / 100 / 12, m = Math.max(1, n('term') * 12);
-    var pmt = loan > 0 ? (r > 0 ? loan * r / (1 - Math.pow(1 + r, -m)) : loan / m) : 0;
+    var termY = Math.max(1, Math.min(n('term'), n('maxage') - n('age'))), m = Math.round(termY * 12);
+    var annuity = function (P, rr, k) { return P <= 0 ? 0 : (rr > 0 ? P * rr / (1 - Math.pow(1 + rr, -k)) : P / k); };
+    var r1 = n('rate1') / 100 / 12, r2 = n('rate2') / 100 / 12, promo = Math.min(36, m);
+    var pmt1 = annuity(loan, r1, m);
+    var balAt = function (P, rr, p, k) { return rr > 0 ? P * Math.pow(1 + rr, k) - p * (Math.pow(1 + rr, k) - 1) / rr : P - p * k; };
+    var bal36 = Math.max(0, balAt(loan, r1, pmt1, promo));
+    var pmt2 = m > promo ? annuity(bal36, r2, m - promo) : 0;
+    var payYear = function (yi) { var s0 = yi * 12, t = 0; for (var mm = s0; mm < s0 + 12; mm++) { if (mm < promo) t += pmt1; else if (mm < m) t += pmt2; } return t; };
+    var stamp = st.useLoan ? Math.min(10000, loan * 0.0005) : 0;
+    oneOff += stamp + (st.useLoan ? n('bankfee') : 0);
+    allIn = price + oneOff;
+    var pmt = pmt1;
     var cashIn = price - loan + oneOff;
     var gross = price > 0 ? rent * 12 / price : NaN, net = allIn > 0 ? y1.noi / allIn : NaN;
-    var cf1 = y1.noi - pmt * 12, coc = cashIn > 0 ? cf1 / cashIn : NaN;
+    var cf1 = y1.noi - payYear(0), coc = cashIn > 0 ? cf1 / cashIn : NaN;
     var hold = Math.max(1, Math.round(n('hold'))), cum = 0;
-    for (var k = 0; k < hold; k++) { cum += year(rent * Math.pow(1 + n('rentgrow') / 100, k)).noi - pmt * 12; }
+    for (var k = 0; k < hold; k++) { cum += year(rent * Math.pow(1 + n('rentgrow') / 100, k)).noi - payYear(k); }
     var sale = price * Math.pow(1 + n('grow') / 100, hold);
     var sellCost = sale * ((hold < 5 ? 0.033 : 0.005) + 0.01 + 0.03);
-    var km = Math.min(m, hold * 12), bal = loan > 0 ? (r > 0 ? loan * Math.pow(1 + r, km) - pmt * (Math.pow(1 + r, km) - 1) / r : loan - pmt * km) : 0;
+    var km = Math.min(m, hold * 12), bal = loan > 0 ? (km <= promo ? balAt(loan, r1, pmt1, km) : (m > promo ? balAt(bal36, r2, pmt2, km - promo) : 0)) : 0;
     var profit = cum + (sale - sellCost - Math.max(0, bal)) - cashIn;
     var roi = cashIn > 0 ? profit / cashIn : NaN;
     var ann = isFinite(roi) && roi > -1 ? Math.pow(1 + roi, 1 / hold) - 1 : NaN;
+    var inc = n('income'), share = inc > 0 ? pmt1 / inc : NaN, share2 = inc > 0 ? pmt2 / inc : NaN;
+    var loanSummary = st.useLoan ? 'Loan ' + thb(loan) + ' over ' + termY + ' years' + (termY < n('term') ? ' (cut from ' + n('term') + ' by the age limit)' : '') + '. Payment about ' + thb(pmt1) + ' a month in years 1–3' + (pmt2 ? ', then about ' + thb(pmt2) + '.' : '.') : '';
+    var dsrLine = st.useLoan && isFinite(share) ? 'That is ' + (share * 100).toFixed(0) + '% of your income at first' + (isFinite(share2) && pmt2 ? ', ' + (share2 * 100).toFixed(0) + '% later' : '') + '. Banks decide the loan from your income, other debts and their own limits, so they may offer less.' : (st.useLoan ? 'Add your income to see how much of it the payment takes.' : '');
+    var dsrCss = { color: isFinite(share2) && Math.max(share, share2) > 0.4 ? '#E58A9E' : '#B9B7B2' };
     var max = Math.max(y1.got, 1);
     var costs = y1.items.map(function (c) { return { label: c[0], val: thb(c[1]), vcss: {}, bar: { display: 'block', height: '8px', width: Math.min(100, c[1] / max * 100).toFixed(1) + '%', background: '#B9B7B2', borderRadius: '8px' } }; });
     costs.push({ label: 'You keep', val: thb(y1.noi), vcss: hide, bar: { display: 'block', height: '8px', width: Math.max(0, Math.min(100, y1.noi / max * 100)).toFixed(1) + '%', background: '#8C1730', borderRadius: '8px' } });
@@ -70,20 +84,21 @@ class Component extends DCLogic {
     return {
       v: v, on: on, locked: locked, hide: hide, showForm: st.showForm, lead: st.lead, onLead: onLead, submitLead: submitLead, err: st.err, hasErr: !!st.err,
       openForm: function () { self.setState({ showForm: true }); }, closeForm: function () { self.setState({ showForm: false, err: '' }); },
+      loanSummary: loanSummary, dsrLine: dsrLine, dsrCss: dsrCss, termHint: 'We use ' + termY + ' years after the age limit',
       buyers: buyers, buyerNote: notes[st.buyer], useLoan: st.useLoan,
       noSubmit: function (e) { e.preventDefault(); },
       toggleLoan: function () { self.setState({ useLoan: !self.state.useLoan }); },
       loanLabel: st.useLoan ? 'With a loan' : 'Cash buyer',
       loanBtn: { border: '1px solid #3A3A40', borderRadius: '999px', height: '36px', padding: '0 16px', font: 'inherit', fontSize: '13px', cursor: 'pointer', background: st.useLoan ? '#F4F1EC' : 'transparent', color: st.useLoan ? '#0A0A0B' : '#F4F1EC' },
-      ltvHint: st.buyer === 'thai' ? 'Thai banks often lend up to 80–100% in 2026' : 'Foreigners: usually 0 here, a few banks lend 50–60%',
+      ltvHint: st.buyer === 'thai' ? 'Up to 100% allowed by the Bank of Thailand until 30 June 2027; your bank decides' : 'Foreigners: most banks do not lend; a few lend about 50–60%',
       feeHint: '0 at XIM (developer pays). Resale: usually 1%' + (thaiCheap ? ', Thai buyer ≤฿7M: 0.005%' : ''),
       gross: pct(gross), net: pct(net), coc: st.useLoan ? pct(coc) : pct(net),
-      cash: thb(cf1 / 12), cashSub: st.useLoan ? 'After the loan payment of ' + thb(pmt) + ' a month' : 'Year 1, averaged over 12 months',
+      cash: thb(cf1 / 12), cashSub: st.useLoan ? 'Year 1, after loan payments of about ' + thb(pmt1) + ' a month' : 'Year 1, averaged over 12 months',
       holdTxt: hold + (hold === 1 ? ' year' : ' years'),
       roi: isFinite(roi) ? (roi >= 0 ? '+' : '') + (roi * 100).toFixed(0) + '%' : '–',
       roiSub: (isFinite(ann) ? (ann * 100).toFixed(1) + '% a year · ' : '') + 'profit ' + thb(profit) + ' on ' + thb(cashIn) + ' of your money',
       costs: costs,
-      footnote: 'Rented ' + months + ' of 12 months. Selling costs assume ' + (hold < 5 ? '3.3% business tax (sold within 5 years)' : '0.5% stamp duty (kept 5+ years)') + ', about 1% withholding tax and a 3% agent fee.'
+      footnote: 'Rented ' + months + ' of 12 months. Selling costs assume ' + (hold < 5 ? '3.3% business tax (sold within 5 years)' : '0.5% stamp duty (kept 5+ years)') + ', about 1% withholding tax and a 3% agent fee. All figures are estimates.'
     };
   }
 }
