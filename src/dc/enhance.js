@@ -69,5 +69,28 @@ export function enhance(locale) {
     sel.addEventListener('change', ch);
     offs.push(() => sel.removeEventListener('change', ch));
   });
+  // Thai mobile header: language button goes to English, menu opens a small list of pages
+  const langBtn = document.querySelector('button[aria-label="เปลี่ยนภาษาและสกุลเงิน"]');
+  if (langBtn) {
+    langBtn.textContent = 'EN'; langBtn.setAttribute('aria-label', 'Switch to English');
+    const go = () => { location.href = '/'; };
+    langBtn.addEventListener('click', go); offs.push(() => langBtn.removeEventListener('click', go));
+  }
+  const menuBtn = document.querySelector('button[aria-label="เมนู"]');
+  if (menuBtn) {
+    const nav = document.createElement('nav');
+    nav.setAttribute('aria-label', 'เมนูหลัก');
+    nav.style.cssText = 'position:fixed;top:64px;right:12px;z-index:60;display:none;flex-direction:column;min-width:220px;padding:8px;border:1px solid #2A2A2E;border-radius:18px;background:rgba(17,17,19,.97);backdrop-filter:blur(12px)';
+    [['XIM พระราม 3 – สุขสวัสดิ์', '/projects/xim-rama-3-suksawat'], ['คำนวณผลตอบแทน', '/calculator'], ['ติดต่อเรา', '/contact'], ['English', '/']].forEach(([t2, h]) => {
+      const a = document.createElement('a'); a.href = h; a.textContent = t2;
+      a.style.cssText = 'display:block;padding:14px 16px;color:#F4F1EC;text-decoration:none;font-size:16px;border-radius:12px';
+      nav.appendChild(a);
+    });
+    document.body.appendChild(nav);
+    menuBtn.setAttribute('aria-expanded', 'false');
+    const tog = () => { const open = nav.style.display === 'none'; nav.style.display = open ? 'flex' : 'none'; menuBtn.setAttribute('aria-expanded', String(open)); };
+    menuBtn.addEventListener('click', tog);
+    offs.push(() => { menuBtn.removeEventListener('click', tog); nav.remove(); });
+  }
   return () => offs.forEach((f) => f());
 }
