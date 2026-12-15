@@ -1,0 +1,49 @@
+/* Shared rules for every page and language. Page layouts come from the designs. */
+html { -webkit-text-size-adjust: 100%; }
+.m-menu-btn, .m-menu { display: none; }
+
+/* Thai, Myanmar and Chinese need more room between lines than the English type was set for */
+html[lang="th"] h1, html[lang="th"] h2, html[lang="th"] h3 { line-height: 1.32 !important; letter-spacing: 0 !important; }
+html[lang="my"] h1, html[lang="my"] h2, html[lang="my"] h3 { line-height: 1.55 !important; letter-spacing: 0 !important; }
+html[lang="my"] p, html[lang="my"] li, html[lang="my"] label { line-height: 1.75 !important; }
+html[lang="zh-Hans"] h1, html[lang="zh-Hans"] h2, html[lang="zh-Hans"] h3 { line-height: 1.28 !important; letter-spacing: 0 !important; }
+html[lang="th"] p, html[lang="th"] li { line-height: 1.7; }
+
+@media (max-width: 820px) {
+  body { overflow-x: hidden; }
+  /* header: logo tab, language, menu button and the "let's talk" button */
+  header { padding-left: 0 !important; height: 56px !important; }
+  header > a.tab { left: 12px !important; width: 64px !important; height: 82px !important; }
+  header > a.tab svg { width: 32px !important; height: 32px !important; }
+  header > a.tab span:first-of-type { font-size: 6.5px !important; letter-spacing: 2px !important; margin-top: 4px !important; }
+  header > a.tab span:last-of-type { font-size: 5.5px !important; letter-spacing: 2px !important; }
+  header > a.tab:hover { height: 82px !important; }
+  header nav[aria-label="Main"] { display: none !important; }
+  header select { height: 56px !important; padding: 0 8px !important; font-size: 12px !important; }
+  header > div > div { height: 56px !important; }
+  header a.cta { padding: 0 14px !important; font-size: 11px !important; letter-spacing: 1.2px !important; gap: 0 !important; white-space: nowrap; }
+  header a.cta svg { display: none; }
+  .m-menu-btn { display: flex; align-items: center; justify-content: center; width: 52px; height: 56px; background: transparent; border: 0; border-left: 1px solid #2A2A2E; color: #F4F1EC; cursor: pointer; padding: 0; }
+  .m-menu { position: fixed; inset: 56px 0 auto 0; z-index: 39; background: rgba(10,10,11,.97); border-bottom: 1px solid #55555B; padding: 12px 20px 20px; flex-direction: column; }
+  .m-menu.open { display: flex; }
+  .m-menu a { color: #F4F1EC; text-decoration: none; font: 500 15px/1.4 Inter, 'IBM Plex Sans Thai', 'Noto Sans Myanmar', sans-serif; padding: 14px 4px; border-bottom: 1px solid #2A2A2E; }
+  .m-menu a:last-child { border-bottom: 0; }
+  /* chat buttons at the bottom right */
+  nav[aria-label="Chat with us"] { right: 12px !important; bottom: 12px !important; transform: scale(.86); transform-origin: right bottom; }
+  /* stop any wide design element from making the page scroll sideways */
+  img, video, iframe { max-width: 100%; }
+}
+@media (max-width: 820px) {
+  header > div:last-child { margin-left: auto; }
+}
+@media (max-width: 820px) {
+  nav[aria-label="Chat with us"] > *:not(:first-child) { display: none !important; }
+  footer { padding-bottom: 72px; }
+}
+/* consent line: keep the sentence and its privacy link together */
+form label:has(> input[type="checkbox"]) { display: block !important; position: relative; padding-left: 30px; }
+form label:has(> input[type="checkbox"]) > input[type="checkbox"] { position: absolute; left: 0; top: 2px; margin: 0; }
+form label:has(> input[type="checkbox"]) > * { display: inline !important; }
+/* Thai, Myanmar and Chinese text is not letter-spaced */
+html[lang="th"] body *, html[lang="my"] body *, html[lang="zh-Hans"] body * { letter-spacing: 0 !important; }
+html[lang="my"] body *:not(svg):not(svg *) { font-family: Inter, 'Noto Sans Myanmar', 'Myanmar Text', 'Myanmar Sangam MN', sans-serif !important; }

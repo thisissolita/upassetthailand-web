@@ -2,15 +2,16 @@ import { SITE, FONTS } from '@/src/site';
 import Schema from '@/src/Schema';
 import { agency } from '@/src/schemas';
 import { Analytics } from '@/src/Analytics';
+import '@/src/site.css';
 
 export const metadata = {
   metadataBase: new URL(SITE),
-  title: { default: 'UP Asset Thailand · Exclusive property in Bangkok and Phuket', template: '%s · UP Asset Thailand' },
+  title: 'UP Asset Thailand · Exclusive property in Bangkok and Phuket',
   description: 'Exclusive real estate agency for Bangkok and Phuket. Each property measured on price, rental yield and ownership, for Thai and foreign buyers.',
   openGraph: { siteName: 'UP Asset Thailand', type: 'website', images: ['/images/xim-tower.jpg'] },
   icons: { icon: '/icon.svg' },
 };
-export const viewport = { width: 1440, themeColor: '#0A0A0B' };
+export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0A0A0B' };
 
 export default function RootLayout({ children }) {
   return (

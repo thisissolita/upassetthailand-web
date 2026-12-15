@@ -2,8 +2,11 @@
 import { checkLead, message } from '@/src/lead/validate';
 
 const T = {
-  en: { send: 'Sending…', ok: 'Thank you. We will contact you within one working day.' },
-  th: { send: 'กำลังส่ง…', ok: 'ขอบคุณค่ะ เราจะติดต่อกลับภายใน 1 วันทำการ' },
+  en: { send: 'Sending…', ok: 'Thank you. We will contact you within one working day.', menu: 'Menu' },
+  th: { send: 'กำลังส่ง…', ok: 'ขอบคุณค่ะ ทีมงานจะติดต่อกลับภายใน 1 วันทำการ', menu: 'เมนู' },
+  zh: { send: '正在发送…', ok: '谢谢！我们会在一个工作日内与您联系。', menu: '菜单' },
+  ru: { send: 'Отправляем…', ok: 'Спасибо! Мы свяжемся с вами в течение одного рабочего дня.', menu: 'Меню' },
+  my: { send: 'ပို့နေသည်…', ok: 'ကျေးဇူးတင်ပါတယ်။ အလုပ်ရက် ၁ ရက်အတွင်း ပြန်လည်ဆက်သွယ်ပေးပါမယ်။', menu: 'မီနူး' },
 };
 const loadedAt = typeof performance !== 'undefined' ? () => Math.round(performance.now()) : () => 0;
 
@@ -90,35 +93,38 @@ export function enhance(locale) {
     form.addEventListener('submit', go);
     offs.push(() => { btn.removeEventListener('click', go); form.removeEventListener('submit', go); });
   });
+  // language switch: same page in the chosen language
   document.querySelectorAll('select#lang').forEach((sel) => {
-    const cur = sel.getAttribute('data-lang') || locale;
-    [...sel.options].forEach((o) => { if ((cur === 'th' && /ไทย|TH/.test(o.text)) || (cur === 'en' && o.text === 'EN')) sel.value = o.value; });
-    const ch = () => { const v = sel.options[sel.selectedIndex].text; location.href = /ไทย|TH/.test(v) ? '/th' : '/'; };
+    sel.value = locale;
+    const ch = () => {
+      const rest = location.pathname.replace(/^\/(th|zh|ru|my)(?=\/|$)/, '') || '/';
+      const to = sel.value === 'en' ? rest : '/' + sel.value + (rest === '/' ? '' : rest);
+      location.href = to + location.hash;
+    };
     sel.addEventListener('change', ch);
     offs.push(() => sel.removeEventListener('change', ch));
   });
-  // Thai mobile header: language button goes to English, menu opens a small list of pages
-  const langBtn = document.querySelector('button[aria-label="เปลี่ยนภาษาและสกุลเงิน"]');
-  if (langBtn) {
-    langBtn.textContent = 'EN'; langBtn.setAttribute('aria-label', 'Switch to English');
-    const go = () => { location.href = '/'; };
-    langBtn.addEventListener('click', go); offs.push(() => langBtn.removeEventListener('click', go));
-  }
-  const menuBtn = document.querySelector('button[aria-label="เมนู"]');
-  if (menuBtn) {
-    const nav = document.createElement('nav');
-    nav.setAttribute('aria-label', 'เมนูหลัก');
-    nav.style.cssText = 'position:fixed;top:64px;right:12px;z-index:60;display:none;flex-direction:column;min-width:220px;padding:8px;border:1px solid #2A2A2E;border-radius:18px;background:rgba(17,17,19,.97);backdrop-filter:blur(12px)';
-    [['XIM พระราม 3 – สุขสวัสดิ์', '/projects/xim-rama-3-suksawat'], ['คำนวณผลตอบแทน', '/calculator'], ['ติดต่อเรา', '/contact'], ['English', '/']].forEach(([t2, h]) => {
-      const a = document.createElement('a'); a.href = h; a.textContent = t2;
-      a.style.cssText = 'display:block;padding:14px 16px;color:#F4F1EC;text-decoration:none;font-size:16px;border-radius:12px';
-      nav.appendChild(a);
-    });
-    document.body.appendChild(nav);
-    menuBtn.setAttribute('aria-expanded', 'false');
-    const tog = () => { const open = nav.style.display === 'none'; nav.style.display = open ? 'flex' : 'none'; menuBtn.setAttribute('aria-expanded', String(open)); };
-    menuBtn.addEventListener('click', tog);
-    offs.push(() => { menuBtn.removeEventListener('click', tog); nav.remove(); });
+  // phones: a menu button in the header opens the main links
+  const header = document.querySelector('header');
+  const mainNav = header && header.querySelector('nav[aria-label="Main"]');
+  if (header && mainNav && !header.querySelector('.m-menu-btn')) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'm-menu-btn'; btn.setAttribute('aria-label', t.menu); btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+    const right = header.lastElementChild;
+    const cta = right && right.querySelector('a.cta');
+    if (cta) right.insertBefore(btn, cta); else header.appendChild(btn);
+    const menu = document.createElement('nav');
+    menu.className = 'm-menu'; menu.setAttribute('aria-label', t.menu);
+    mainNav.querySelectorAll('a').forEach((a) => { const c = document.createElement('a'); c.href = a.getAttribute('href'); c.textContent = a.textContent; menu.appendChild(c); });
+    document.body.appendChild(menu);
+    const tog = (open) => { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+    const click = () => tog(!menu.classList.contains('open'));
+    const away = (e) => { if (menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) tog(false); };
+    btn.addEventListener('click', click);
+    document.addEventListener('click', away);
+    menu.addEventListener('click', (e) => { if (e.target.tagName === 'A') tog(false); });
+    offs.push(() => { btn.remove(); menu.remove(); document.removeEventListener('click', away); });
   }
   return () => offs.forEach((f) => f());
 }

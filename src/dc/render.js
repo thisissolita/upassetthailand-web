@@ -51,7 +51,10 @@ function props(node, ctx, key) {
   for (const name in a) {
     const raw = a[name];
     if (name === 'style') {
-      const v = value(raw, ctx);
+      // a style can mix fixed text with {{ holes }} that hold style objects
+      const v = typeof raw === 'string' && !WHOLE.test(raw) && raw.includes("{{")
+        ? raw.replace(HOLE, (_, q) => { const o = lookup(ctx, q); return o && typeof o === 'object' ? Object.entries(o).map(([k2, v2]) => k2.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase()) + ':' + v2).join(';') : (o == null ? '' : String(o)); })
+        : value(raw, ctx);
       p.style = typeof v === 'string' ? parseStyle(v) : (v || undefined);
       continue;
     }

@@ -97,6 +97,49 @@ export const MESSAGES = {
   },
 };
 
+MESSAGES.zh = {
+  name_missing: '请填写您的姓名。',
+  name_bad: '请填写您的真实姓名。',
+  email_bad: '请填写有效的邮箱地址。',
+  email_example: '请填写您自己的邮箱地址。',
+  email_typo: '您是不是想输入 {s}？请检查邮箱。',
+  email_disposable: '请使用常用邮箱，不要使用临时邮箱。',
+  email_nodomain: '这个邮箱无法收信，请再检查一下。',
+  phone_bad: '请填写真实的电话号码；非泰国号码请加国家区号。',
+  phone_example: '请填写您自己的电话号码。',
+  consent: '请勾选同意，以便我们与您联系。',
+  too_many: '尝试次数过多，请稍等几分钟，或通过 LINE @upassetthailand 联系我们。',
+  fail: '抱歉，发送失败。请重试，或通过 LINE @upassetthailand 联系我们。',
+};
+MESSAGES.ru = {
+  name_missing: 'Укажите имя.',
+  name_bad: 'Укажите ваши настоящие имя и фамилию.',
+  email_bad: 'Укажите действующий email.',
+  email_example: 'Укажите свой email.',
+  email_typo: 'Возможно, вы имели в виду {s}? Проверьте email.',
+  email_disposable: 'Укажите свой обычный email, а не временный ящик.',
+  email_nodomain: 'На этот адрес нельзя отправить письмо. Проверьте его.',
+  phone_bad: 'Укажите действующий номер телефона, с кодом страны, если номер не тайский.',
+  phone_example: 'Укажите свой номер телефона.',
+  consent: 'Отметьте галочку, чтобы мы могли с вами связаться.',
+  too_many: 'Слишком много попыток. Подождите несколько минут или напишите нам в LINE @upassetthailand.',
+  fail: 'Не удалось отправить. Попробуйте ещё раз или напишите нам в LINE @upassetthailand.',
+};
+MESSAGES.my = {
+  name_missing: 'အမည် ထည့်ပါ။',
+  name_bad: 'သင့်အမည်အမှန် အပြည့်အစုံ ထည့်ပါ။',
+  email_bad: 'မှန်ကန်သော အီးမေးလ် ထည့်ပါ။',
+  email_example: 'သင့်ကိုယ်ပိုင် အီးမေးလ် ထည့်ပါ။',
+  email_typo: '{s} ကို ဆိုလိုပါသလား။ အီးမေးလ်ကို စစ်ဆေးပါ။',
+  email_disposable: 'ယာယီအီးမေးလ် မဟုတ်ဘဲ ပုံမှန်သုံးသော အီးမေးလ် ထည့်ပါ။',
+  email_nodomain: 'ဤအီးမေးလ်သို့ စာပို့၍မရပါ။ ပြန်စစ်ပါ။',
+  phone_bad: 'အသုံးပြုနိုင်သော ဖုန်းနံပါတ် ထည့်ပါ။ ထိုင်းနံပါတ် မဟုတ်လျှင် နိုင်ငံကုဒ် ထည့်ပါ။',
+  phone_example: 'သင့်ကိုယ်ပိုင် ဖုန်းနံပါတ် ထည့်ပါ။',
+  consent: 'ကျွန်ုပ်တို့ ဆက်သွယ်နိုင်ရန် အမှန်ခြစ်ပါ။',
+  too_many: 'ကြိုးစားမှု များလွန်းပါသည်။ မိနစ်အနည်းငယ် စောင့်ပါ၊ သို့မဟုတ် LINE @upassetthailand တွင် ဆက်သွယ်ပါ။',
+  fail: 'ဝမ်းနည်းပါသည်၊ ပို့၍မရပါ။ ထပ်ကြိုးစားပါ၊ သို့မဟုတ် LINE @upassetthailand တွင် ဆက်သွယ်ပါ။',
+};
+
 export function message(locale, err) {
   const m = MESSAGES[locale] || MESSAGES.en;
   return (m[err.code] || m.fail).replace('{s}', err.suggest || '');
