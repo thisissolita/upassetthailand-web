@@ -16,7 +16,7 @@
 "Choose market": "เลือกเมือง",
 "Bangkok": "กรุงเทพฯ",
 "Phuket": "ภูเก็ต",
-"priced by the data.": "ราคาที่วัดด้วยข้อมูล",
+"priced by the data.": "ซื้ออย่างมั่นใจ ด้วยตัวเลขที่ยืนยันได้",
 "SCROLL · 7 CHAPTERS": "เลื่อนลง · 7 บท",
 "02 · THE PLACE": "02 · ทำเล",
 "It starts with where it stands.": "ทุกอย่างเริ่มจากที่ตั้ง",
@@ -166,8 +166,8 @@
 "The life": "การใช้ชีวิต",
 "The keys": "กุญแจ",
 "Chapter ": "บทที่ ",
-"Island living,": "ชีวิตริมทะเล",
-"City living,": "ชีวิตในเมือง",
+"Island living,": "บ้านริมทะเลหลังต่อไป",
+"City living,": "บ้านหลังต่อไป",
 "Our exclusive Phuket project is being prepared. Register and we will send it to you first.": "โครงการ Exclusive ในภูเก็ตกำลังเตรียมเปิดตัว ลงทะเบียนไว้ แล้วเราจะส่งข้อมูลให้คุณก่อนใคร",
 "Now representing XIM Rama 3 – Suksawat: a finished 38-floor tower on the river bend, measured on price, yield and ownership.": "ตอนนี้เราเป็นตัวแทนของ XIM พระราม 3 – สุขสวัสดิ์ คอนโดสูง 38 ชั้นที่สร้างเสร็จแล้ว ริมโค้งแม่น้ำเจ้าพระยา วัดผลทั้งราคา ผลตอบแทน และกรรมสิทธิ์",
 "Hillside or beachfront, west coast or south. In Phuket the location decides the view, the rent and the resale.": "บนเนินเขาหรือติดหาด ฝั่งตะวันตกหรือฝั่งใต้ ที่ภูเก็ต ทำเลคือตัวกำหนดวิว ค่าเช่า และราคาขายต่อ",
@@ -516,5 +516,11 @@
 "XIM Rama 3 – Suksawat (Bangkok)": "XIM พระราม 3 – สุขสวัสดิ์ (กรุงเทพฯ)",
 "Phuket project (coming soon)": "โครงการภูเก็ต (เร็ว ๆ นี้)",
 "Selling my property": "ต้องการขายทรัพย์ของฉัน",
-"Something else": "เรื่องอื่น"
+"Something else": "เรื่องอื่น",
+"It all starts with location.": "ทุกอย่างเริ่มต้นที่ทำเล",
+"Know what you can own.": "รู้ก่อนซื้อ คุณครอบครองอะไรได้บ้าง",
+"Built right, from the ground up.": "สร้างอย่างมั่นคง ตั้งแต่ฐานราก",
+"What it's really worth.": "มูลค่าของทรัพย์ที่แท้จริง และผลตอบแทนที่คาดหวังได้",
+"What it feels like to live here.": "อยู่ที่นี่ ชีวิตเป็นแบบไหน",
+"And then, the lights come on.": "แล้ววันที่ไฟในห้องสว่างก็มาถึง ยินดีต้อนรับสู่บ้านใหม่ของคุณ"
 }
